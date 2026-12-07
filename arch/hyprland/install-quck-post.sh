@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
-pacman -Sy --noconfirm curl git base-devel go
+pacman -Syu --noconfirm --needed curl git base-devel go
 
 # Обычный пользователь всегда pc.
 BUILD_USER="pc"

@@ -6,7 +6,8 @@ bash <(curl -fsSL https://raw.githubusercontent.com/VladMallory/for_oneself/main
 ```
 
 Скрипт спросит размер swap в ГБ (по умолчанию 20), затем через `reflector` выберет
-10 самых быстрых HTTPS-зеркал России и только после этого запустит `archinstall`.
+10 самых быстрых HTTPS-зеркал России, скачает репозиторий архивом и запустит
+`archinstall` с готовым конфигом.
 
 # Шаг 2 — конфиги и всё остальное (в установленной системе)
 ## Автоматический вариант
@@ -16,16 +17,7 @@ curl -fsSL https://raw.githubusercontent.com/vladmallory/for_oneself/main/arch/h
 
 ## Вручную
 ```bash
-pacman -Sy git
-git clone https://github.com/VladMallory/for_oneself.git
-cd for_oneself/arch/hyprland
-SWAP_GB=20 bash gen-config.sh   # укажи нужный размер swap в ГБ
-archinstall --config archinstall-config.json --creds archinstall-creds.json
-```
-
-## Ручной вариант
-```bash
-pacman -Sy git
+sudo pacman -Syu --needed git
 git clone https://github.com/VladMallory/for_oneself.git
 cd for_oneself/arch/hyprland
 ./install.sh

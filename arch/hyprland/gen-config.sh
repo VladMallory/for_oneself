@@ -11,10 +11,14 @@ OUT="$DIR/archinstall-config.json"
 
 # --- detect first non-loop disk (prefer NVMe) ---
 detect_disk() {
-    lsblk -d -o NAME,SIZE,TYPE -J -p 2>/dev/null | python3 -c "
+    # -b: размер в байтах, чтобы не зависеть от локали ("476,9G") и округления.
+    lsblk -d -b -o NAME,SIZE,TYPE,RM,TRAN -J -p 2>/dev/null | python3 -c "
 import json, sys
 data = json.load(sys.stdin)
 disks = [d for d in data['blockdevices'] if d['type'] == 'disk']
+# не трогаем загрузочную флешку: предпочитаем внутренние не-USB диски
+internal = [d for d in disks if not d.get('rm') and d.get('tran') != 'usb']
+disks = internal or disks
 # sort: nvme first, then others
 disks.sort(key=lambda d: 0 if 'nvme' in d['name'] else 1)
 if not disks:
@@ -27,24 +31,11 @@ print(disks[0]['name'], disks[0]['size'])
     }
 }
 
-read DEVICE SIZE_RAW <<< "$(detect_disk)"
-echo "Detected: $DEVICE  $SIZE_RAW" >&2
+read DEVICE SIZE_BYTES <<< "$(detect_disk)"
+echo "Detected: $DEVICE  $SIZE_BYTES bytes" >&2
 
-# --- parse size to MiB ---
-parse_mib() {
-    local val="$1"
-    local num="${val%[A-Z]}"
-    local unit="${val: -1}"
-    case "$unit" in
-        K) echo "$(LC_NUMERIC=C printf "%.0f" "$(echo "$num * 1" | bc -l)")" ;;
-        M) echo "$(LC_NUMERIC=C printf "%.0f" "$(echo "$num * 1" | bc -l)")" ;;
-        G) echo "$(LC_NUMERIC=C printf "%.0f" "$(echo "$num * 1024" | bc -l)")" ;;
-        T) echo "$(LC_NUMERIC=C printf "%.0f" "$(echo "$num * 1048576" | bc -l)")" ;;
-        *) echo "ERROR: unknown unit $unit" >&2; exit 1 ;;
-    esac
-}
-
-TOTAL_MIB=$(parse_mib "$SIZE_RAW")
+# --- size in MiB (exact, no rounding past the end of the disk) ---
+TOTAL_MIB=$(( SIZE_BYTES / 1048576 ))
 
 # --- swap size in GiB (задаётся в install-quck-live.sh, по умолчанию 20) ---
 SWAP_GB="${SWAP_GB:-20}"
@@ -62,6 +53,14 @@ ROOT_START=$((SWAP_START + SWAP_MIB))
 ROOT_START_MIB=$ROOT_START
 AVAILABLE=$((TOTAL_MIB - 1))  # 1 MiB for GPT backup
 ROOT_MIB=$((AVAILABLE - ROOT_START))
+
+MIN_ROOT_MIB=10240
+if [ "$ROOT_MIB" -lt "$MIN_ROOT_MIB" ]; then
+    echo "ERROR: на диске $DEVICE ($TOTAL_MIB МиБ) слишком мало места для swap ${SWAP_GB} ГБ:" >&2
+    echo "       под корень остаётся $ROOT_MIB МиБ, нужно минимум $MIN_ROOT_MIB МиБ." >&2
+    echo "       Уменьши SWAP_GB (например, SWAP_GB=8) и запусти скрипт снова." >&2
+    exit 1
+fi
 
 echo "Layout: ${BOOT_MIB}MiB boot + ${SWAP_MIB}MiB swap + ${ROOT_MIB}MiB root (${TOTAL_MIB}MiB total)" >&2
 
