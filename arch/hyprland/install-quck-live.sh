@@ -12,8 +12,14 @@ reflector --country Russia --latest 10 --protocol https --sort rate \
     --save /etc/pacman.d/mirrorlist || echo "WARN: reflector не смог обновить зеркала"
 
 # Репозиторий скачиваем архивом, потому что git в live-окружении отсутствует.
+# Если у провайдера не работает IPv6, обычный curl может упасть на TLS;
+# во втором случае принудительно идём по IPv4.
+fetch() {
+    curl -fsSL "$1" || curl -4 -fsSL "$1"
+}
+
 rm -rf /tmp/for_oneself /tmp/for_oneself-main
-curl -fsSL https://codeload.github.com/VladMallory/for_oneself/tar.gz/refs/heads/main \
+fetch https://codeload.github.com/VladMallory/for_oneself/tar.gz/refs/heads/main \
     | tar -xz -C /tmp
 cd /tmp/for_oneself-main/arch/hyprland
 
