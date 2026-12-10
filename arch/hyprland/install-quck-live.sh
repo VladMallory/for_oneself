@@ -127,6 +127,11 @@ IFS='|' read -r INSTALL_DISK DISK_SIZE_HUMAN _DISK_SIZE_BYTES _DISK_RM _DISK_TRA
 export INSTALL_DISK
 echo "Выбран диск: $INSTALL_DISK ($DISK_SIZE_HUMAN $DISK_MODEL)"
 
+# Остатки прошлой попытки установки могут держать /mnt занятым и мешать
+# разметке — размонтируем перед запуском archinstall.
+echo "=== Чистим возможные остатки прошлой установки ==="
+umount -R /mnt 2>/dev/null || true
+
 bash gen-config.sh
 archinstall --config archinstall-config.json --creds archinstall-creds.json --silent
 
