@@ -46,6 +46,7 @@ detect_gpu() {
 }
 
 GPU_DETECTED="$(detect_gpu)"
+GPU_ANSWER=""
 if [ -t 0 ]; then
     printf 'Какая у вас видеокарта? (Например amd, intel, nvidia) [%s]: ' "$GPU_DETECTED"
     read -r GPU_ANSWER || true
@@ -69,6 +70,7 @@ export GPU_KEY
 
 # --- драйвер мыши Logitech MX Master 3S (logiops) ---
 INSTALL_LOGIOPS=1
+LOGI_ANSWER=""
 if [ -t 0 ]; then
     printf 'Нужно ли настроить MX Master 3S? [Yes/no]: '
     read -r LOGI_ANSWER || true
@@ -79,5 +81,60 @@ case "${LOGI_ANSWER,,}" in
 esac
 export INSTALL_LOGIOPS
 
+# --- выбор диска ---
+list_disks() {
+    lsblk -d -b -o NAME,SIZE,TYPE,RM,TRAN,MODEL -J -p 2>/dev/null | python3 -c '
+import json, sys
+data = json.load(sys.stdin)
+disks = [d for d in data["blockdevices"] if d.get("type") == "disk"]
+
+def sort_key(d):
+    usb = bool(d.get("rm")) or d.get("tran") == "usb"
+    return (usb, 0 if "nvme" in d.get("name", "") else 1, d.get("name", ""))
+
+for d in sorted(disks, key=sort_key):
+    size = int(d.get("size") or 0)
+    gib = size / 1024 ** 3
+    human = f"{gib:.1f}G" if gib < 1024 else f"{gib / 1024:.2f}T"
+    model = (d.get("model") or "-").strip().replace("|", "/")
+    print("|".join([d["name"], human, str(size), str(int(bool(d.get("rm")))), d.get("tran") or "-", model]))
+'
+}
+
+mapfile -t DISK_LINES < <(list_disks)
+if [ "${#DISK_LINES[@]}" -eq 0 ]; then
+    echo "ERROR: не найдено ни одного диска" >&2
+    exit 1
+fi
+
+DISK_CHOICE=""
+if [ -t 0 ]; then
+    echo "Найденные диски:"
+    n=1
+    for line in "${DISK_LINES[@]}"; do
+        IFS='|' read -r d_name d_size _d_rm _d_tran d_model <<< "$line"
+        printf '  %d) %-14s %8s  %-4s %s\n' "$n" "$d_name" "$d_size" "${_d_tran:-}" "$d_model"
+        n=$((n + 1))
+    done
+    read -r -p "На какой диск ставить? (номер, Enter = 1; данные на нём будут стёрты): " DISK_CHOICE || true
+fi
+DISK_CHOICE="${DISK_CHOICE:-1}"
+if ! [[ "$DISK_CHOICE" =~ ^[0-9]+$ ]] || [ "$DISK_CHOICE" -lt 1 ] || [ "$DISK_CHOICE" -gt "${#DISK_LINES[@]}" ]; then
+    echo "ERROR: некорректный номер диска: '$DISK_CHOICE'" >&2
+    exit 1
+fi
+IFS='|' read -r INSTALL_DISK DISK_SIZE_HUMAN _DISK_SIZE_BYTES _DISK_RM _DISK_TRAN DISK_MODEL <<< "${DISK_LINES[$((DISK_CHOICE - 1))]}"
+export INSTALL_DISK
+echo "Выбран диск: $INSTALL_DISK ($DISK_SIZE_HUMAN $DISK_MODEL)"
+
 bash gen-config.sh
 archinstall --config archinstall-config.json --creds archinstall-creds.json --silent
+
+# --- проверка, что установка действительно попала на выбранный диск ---
+echo "=== Проверка установки ==="
+lsblk -f "$INSTALL_DISK" || true
+if ! lsblk -ln -o FSTYPE "$INSTALL_DISK" | grep -qx ext4; then
+    echo "ERROR: на $INSTALL_DISK не найден ext4-раздел — установка не завершилась" >&2
+    exit 1
+fi
+echo "OK: система установлена на $INSTALL_DISK"

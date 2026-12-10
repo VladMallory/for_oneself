@@ -31,7 +31,24 @@ print(disks[0]['name'], disks[0]['size'])
     }
 }
 
-read DEVICE SIZE_BYTES <<< "$(detect_disk)"
+if [ -n "${INSTALL_DISK:-}" ]; then
+    DEVICE="$INSTALL_DISK"
+    if [ ! -b "$DEVICE" ]; then
+        echo "ERROR: $DEVICE не является блочным устройством" >&2
+        exit 1
+    fi
+    if [ "$(lsblk -dno TYPE "$DEVICE" 2>/dev/null | tr -d ' ')" != "disk" ]; then
+        echo "ERROR: $DEVICE не является целым диском" >&2
+        exit 1
+    fi
+    SIZE_BYTES="$(lsblk -b -dno SIZE "$DEVICE" 2>/dev/null)"
+    if [ -z "$SIZE_BYTES" ]; then
+        echo "ERROR: не удалось определить размер $DEVICE" >&2
+        exit 1
+    fi
+else
+    read DEVICE SIZE_BYTES <<< "$(detect_disk)"
+fi
 echo "Detected: $DEVICE  $SIZE_BYTES bytes" >&2
 
 # --- size in MiB (exact, no rounding past the end of the disk) ---
