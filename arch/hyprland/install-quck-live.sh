@@ -46,43 +46,36 @@ detect_gpu() {
 }
 
 GPU_DETECTED="$(detect_gpu)"
-case "$GPU_DETECTED" in
-    intel)  GPU_DEFAULT=1 ;;
-    amd)    GPU_DEFAULT=2 ;;
-    nvidia) GPU_DEFAULT=3 ;;
-    *)      GPU_DEFAULT=6 ;;
-esac
-
 if [ -t 0 ]; then
-    echo "Какой драйвер видеокарты поставить?"
-    echo "  1) Intel (open-source)"
-    echo "  2) AMD / ATI (open-source)"
-    echo "  3) NVIDIA (open kernel module, Turing+)"
-    echo "  4) NVIDIA (nouveau, open-source)"
-    echo "  5) VirtualBox / виртуалка (open-source)"
-    echo "  6) Все open-source драйверы"
-    read -r -p "Номер [$GPU_DEFAULT]: " GPU_CHOICE || true
+    printf 'Какая у вас видеокарта? (Например amd, intel, nvidia) [%s]: ' "$GPU_DETECTED"
+    read -r GPU_ANSWER || true
 fi
+GPU_ANSWER="${GPU_ANSWER,,}"
 
-case "${GPU_CHOICE:-$GPU_DEFAULT}" in
-    1) GPU_KEY=intel ;;
-    2) GPU_KEY=amd ;;
-    3) GPU_KEY=nvidia ;;
-    4) GPU_KEY=nouveau ;;
-    5) GPU_KEY=vm ;;
-    6) GPU_KEY=all ;;
-    *) GPU_KEY="$GPU_DETECTED" ;;
+case "$GPU_ANSWER" in
+    "")               GPU_KEY="$GPU_DETECTED" ;;
+    intel)            GPU_KEY=intel ;;
+    amd|ati)          GPU_KEY=amd ;;
+    nvidia*)          GPU_KEY=nvidia ;;
+    nouveau)          GPU_KEY=nouveau ;;
+    vm|virtualbox|vbox) GPU_KEY=vm ;;
+    all)              GPU_KEY=all ;;
+    *)
+        echo "WARN: неизвестная видеокарта '$GPU_ANSWER', использую $GPU_DETECTED"
+        GPU_KEY="$GPU_DETECTED"
+        ;;
 esac
 export GPU_KEY
 
 # --- драйвер мыши Logitech MX Master 3S (logiops) ---
 INSTALL_LOGIOPS=1
 if [ -t 0 ]; then
-    read -r -p "Ставить драйвер Logitech MX Master 3S (боковая кнопка -> колесо)? [Y/n]: " LOGI_ANSWER || true
+    printf 'Нужно ли настроить MX Master 3S? [Yes/no]: '
+    read -r LOGI_ANSWER || true
 fi
-case "${LOGI_ANSWER:-y}" in
-    [nN]*) INSTALL_LOGIOPS=0 ;;
-    *)     INSTALL_LOGIOPS=1 ;;
+case "${LOGI_ANSWER,,}" in
+    no|n|нет|0|false) INSTALL_LOGIOPS=0 ;;
+    *)                INSTALL_LOGIOPS=1 ;;
 esac
 export INSTALL_LOGIOPS
 
