@@ -112,28 +112,47 @@ source $ZSH/oh-my-zsh.sh
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
-
 # SSH agent
 export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR}/ssh-agent.socket"
 ssh-add ~/.ssh/github 2>/dev/null
 
 # opencode
 export PATH=/home/pc/.opencode/bin:$PATH
+# local user binaries (print-brother и др.)
+export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
 
 export PATH=$PATH:$HOME/go/bin
 # . "$HOME/.cargo/env"
 
 alias temp='sensors coretemp-isa-0000'
-alias update='sudo pacman -Syu --noconfirm && yay -Sua --noconfirm'
+alias update='yay -Syu --noconfirm && reboot'
 alias n='nvim'
 alias o='opencode'
+# alias c='clear'
+alias b='btop'
+# alias ssm='ssm --ping'
+alias bri-rust='./bri-rust/target/release/bri-rust'
+alias reflector='sudo reflector --country Russia --latest 10 --protocol https --sort rate \
+               --save /etc/pacman.d/mirrorlist'
+alias ssm='ssm --ping'
+alias c='codex'
 
-
-doc() {
-  ids=$(docker ps -q)
-  [ -n "$ids" ] && docker stop $ids
+# p <host> [ssh-args...] -> ssh root@<host>
+# p user@host ...            -> ssh user@<host> (пользователь не подменяется)
+p() {
+    local host="$1"
+    [[ -z "$host" ]] && {
+        echo "usage: p [user@]host [ssh-args...]" >&2
+        return 1
+    }
+    shift
+    [[ "$host" == *@* ]] || host="root@$host"
+    ssh "$host" "$@"
 }
 
+doc() {
+    docker ps -q | xargs -r docker stop
+}
 
 export DISPLAY=:0
 
@@ -141,3 +160,5 @@ export DISPLAY=:0
 export PATH=$PATH:/usr/local/go/bin
 # npm
 export PATH="$HOME/.npm-global/bin:$PATH"
+export PATH="$HOME/.local/node/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"

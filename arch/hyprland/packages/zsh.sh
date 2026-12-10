@@ -36,6 +36,18 @@ cp "$REPO/zsh/.zshrc" ~/.zshrc
 cp "$REPO/zsh/.p10k.zsh" ~/.p10k.zsh
 cp "$REPO/zsh/.zshenv" ~/.zshenv
 
+# Powerlevel10k на время загрузки конфига делает `setopt no_aliases` и обязан
+# вернуть опции в конце. Если блок потерялся (старый/перегенерированный файл),
+# алиасы (b, o, n, ...) перестают работать — добавляем его.
+if ! grep -q "Restore options" ~/.p10k.zsh; then
+    cat >> ~/.p10k.zsh << 'EOF'
+
+# Restore options.
+(( ${#p10k_config_opts} )) && setopt ${p10k_config_opts[@]}
+'builtin' 'unset' 'p10k_config_opts'
+EOF
+fi
+
 log "=== Смена оболочки на Zsh ==="
 if [ "$SHELL" != "/usr/bin/zsh" ]; then
     sudo chsh -s /usr/bin/zsh "$USER"
