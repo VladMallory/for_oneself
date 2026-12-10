@@ -14,7 +14,12 @@ sudo pacman -S --needed --noconfirm \
 
 log "=== AUR пакеты ==="
 if ! command -v flclash &> /dev/null; then
-    yay -S --needed --noconfirm localsend-bin obsidian-bin brave-bin postman-bin 
+    yay -S --needed --noconfirm localsend-bin obsidian-bin postman-bin
+fi
+
+log "=== Waterfox ==="
+if ! command -v waterfox &> /dev/null; then
+    yay -S --needed --noconfirm waterfox-bin
 fi
 
 log "Пакеты установлены"

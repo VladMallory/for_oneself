@@ -2,7 +2,6 @@ chat.simplex.simplex
 com.anydesk.Anydesk
 com.axosoft.GitKraken
 com.bitwarden.desktop
-com.brave.Browser
 com.github.tchx84.Flatseal
 com.github.wwmm.easyeffects
 com.obsproject.Studio

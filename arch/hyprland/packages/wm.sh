@@ -25,7 +25,10 @@ fi
 cp "$REPO/wm/hypr/hyprland.lua" ~/.config/hypr/hyprland.lua
 cp "$REPO/wm/hypr/fix-monitor.sh" ~/.config/hypr/fix-monitor.sh
 cp "$REPO/wm/hypr/fix-workspaces.sh" ~/.config/hypr/fix-workspaces.sh
-chmod +x ~/.config/hypr/fix-monitor.sh ~/.config/hypr/fix-workspaces.sh
+cp "$REPO/wm/hypr/auto-monitor.sh" ~/.config/hypr/auto-monitor.sh
+cp "$REPO/wm/hypr/clean-keyboard.sh" ~/.config/hypr/clean-keyboard.sh
+chmod +x ~/.config/hypr/fix-monitor.sh ~/.config/hypr/fix-workspaces.sh \
+    ~/.config/hypr/auto-monitor.sh ~/.config/hypr/clean-keyboard.sh
 # подменяем захардкоженный /home/pc на домашний каталог текущего пользователя
 sed -i "s|/home/pc|$HOME|g" ~/.config/hypr/hyprland.lua
 

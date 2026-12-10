@@ -159,15 +159,15 @@ client.placeholder      #282828 #282828 #928374 #282828 #282828
 
 
 # Автозапуск
-exec_always brave
+exec_always waterfox
 exec_always Telegram
-for_window [app_id="brave-browser"] move container to workspace 4
+for_window [app_id="waterfox"] move container to workspace 4
 for_window [app_id="org.telegram.desktop"] move container to workspace 5
 # exec_always swaymsg "workspace 4; exec happ"
 
 
 # Горячие клавиши
 bindsym --to-code $mod+t exec Telegram
-bindsym --to-code $mod+b exec brave
+bindsym --to-code $mod+b exec waterfox
 bindsym $mod+Shift+p exec "swaymsg input '10182:480:GXTP7863:00_27C6:01E0_Touchpad' events disabled; swaymsg input '1:1:AT_Translated_Set_2_keyboard' events disabled; sleep 10; swaymsg input '10182:480:GXTP7863:00_27C6:01E0_Touchpad' events enabled; swaymsg input '1:1:AT_Translated_Set_2_keyboard' events enabled"
 

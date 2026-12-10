@@ -5,6 +5,7 @@ source = "builtin"
 builtin = "Gruvbox"
 
 [bar.default]
+shadow = false
 position = "top"
 margin_ends = 0
 margin_edge = 0
@@ -52,6 +53,11 @@ lock_before_suspend = false
 # лаунчер (Alt+D): плитка-сетка вместо списка, когда в выдаче только приложения
 [shell.launcher]
 app_grid = true
+
+# глобально выключаем анимации интерфейса Noctalia
+[shell.animation]
+enabled = false
+speed   = 1.0
 
 [nightlight]
 enabled = true
