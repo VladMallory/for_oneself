@@ -8,6 +8,11 @@ set -e
 DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$DIR/common.sh"
 
+if [ "${INSTALL_LOGIOPS:-1}" != "1" ]; then
+    log "=== Драйвер Logitech не выбран — пропускаем logiops ==="
+    exit 0
+fi
+
 log "=== Установка logiops (драйвер Logitech MX Master) ==="
 yay -S --needed --noconfirm logiops
 

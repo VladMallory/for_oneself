@@ -13,6 +13,14 @@ source "$DIR/packages/common.sh"
 
 source ~/.bashrc 2>/dev/null || true
 
+# Драйверы, выбранные в live-скрипте (archinstall custom_commands).
+if [ -f /etc/arch-setup.env ]; then
+    # shellcheck disable=SC1091
+    . /etc/arch-setup.env
+fi
+export GPU_KEY="${GPU_KEY:-intel}"
+export INSTALL_LOGIOPS="${INSTALL_LOGIOPS:-1}"
+
 log "=== Полное обновление системы ==="
 # Сначала обновляем систему целиком: установка пакетов через `pacman -Sy`
 # (partial upgrade) может сломаться на смене soname зависимостей.

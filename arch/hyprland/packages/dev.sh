@@ -5,6 +5,34 @@ set -e
 DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$DIR/common.sh"
 
+log "=== Rust (rustup через зеркало Tsinghua) ==="
+source "$HOME/.cargo/env" 2>/dev/null || true
+export RUSTUP_DIST_SERVER=https://mirrors.tuna.tsinghua.edu.cn/rustup
+export RUSTUP_UPDATE_ROOT=https://mirrors.tuna.tsinghua.edu.cn/rustup/rustup
+if ! command -v cargo &> /dev/null; then
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y \
+        || { log "ОШИБКА: не удалось установить Rust"; exit 1; }
+    source "$HOME/.cargo/env" 2>/dev/null || true
+fi
+
+log "=== Cargo: зеркало crates.io (Tsinghua) ==="
+mkdir -p "$HOME/.cargo"
+if ! grep -q "source.crates-io" "$HOME/.cargo/config.toml" 2>/dev/null; then
+    cat >> "$HOME/.cargo/config.toml" << 'EOF'
+
+[source.crates-io]
+replace-with = "tuna"
+
+[source.tuna]
+registry = "sparse+https://mirrors.tuna.tsinghua.edu.cn/crates.io-index/"
+EOF
+fi
+
+log "=== rust-src для rust-analyzer ==="
+if command -v rustup &> /dev/null && ! rustup component list --installed 2>/dev/null | grep -q '^rust-src$'; then
+    rustup component add rust-src || log "ВНИМАНИЕ: не удалось установить rust-src"
+fi
+
 log "=== Docker и Compose ==="
 sudo pacman -S --needed --noconfirm docker docker-compose docker-buildx
 

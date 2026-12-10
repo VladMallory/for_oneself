@@ -5,12 +5,12 @@ set -e
 DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$DIR/common.sh"
 
-if [ -f "$HOME/.opencode/bin/opencode" ]; then
-    log "=== opencode уже установлен, пропускаем ==="
-    exit 0
+log "=== Установка/обновление opencode (v2) ==="
+curl -fsSL https://opencode.ai/v2/install | bash
+
+if [ ! -x "$HOME/.opencode/bin/opencode" ]; then
+    log "ОШИБКА: opencode не установлен"
+    exit 1
 fi
 
-log "=== Установка opencode ==="
-curl -fsSL https://opencode.ai/install | bash
-
-log "opencode установлен"
+log "opencode установлен: $("$HOME/.opencode/bin/opencode" --version 2>/dev/null | head -n1)"

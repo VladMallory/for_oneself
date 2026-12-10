@@ -5,6 +5,11 @@ set -e
 DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$DIR/common.sh"
 
+if [ "${GPU_KEY:-intel}" != "intel" ]; then
+    log "=== GPU не Intel ($GPU_KEY) — пропускаем настройку i915/xe ==="
+    exit 0
+fi
+
 log "=== Intel iGPU: blacklist xe (остаёмся на i915) ==="
 echo 'blacklist xe' | sudo tee /etc/modprobe.d/blacklist-xe.conf > /dev/null
 

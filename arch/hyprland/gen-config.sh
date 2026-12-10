@@ -64,6 +64,31 @@ fi
 
 echo "Layout: ${BOOT_MIB}MiB boot + ${SWAP_MIB}MiB swap + ${ROOT_MIB}MiB root (${TOTAL_MIB}MiB total)" >&2
 
+# --- драйвер видеокарты (выбирается в install-quck-live.sh) ---
+GPU_KEY="${GPU_KEY:-intel}"
+case "$GPU_KEY" in
+    intel)   GFX_DRIVER="Intel (open-source)" ;;
+    amd)     GFX_DRIVER="AMD / ATI (open-source)" ;;
+    nvidia)  GFX_DRIVER="Nvidia (open kernel module for newer GPUs, Turing+)" ;;
+    nouveau) GFX_DRIVER="Nvidia (open-source nouveau driver)" ;;
+    vm)      GFX_DRIVER="VirtualBox (open-source)" ;;
+    all)     GFX_DRIVER="All open-source" ;;
+    *)
+        echo "WARN: неизвестный GPU_KEY='$GPU_KEY', использую Intel (open-source)" >&2
+        GPU_KEY=intel
+        GFX_DRIVER="Intel (open-source)"
+        ;;
+esac
+
+# --- драйвер мыши Logitech (logiops), 1/0 ---
+INSTALL_LOGIOPS="${INSTALL_LOGIOPS:-1}"
+case "$INSTALL_LOGIOPS" in
+    0|1) ;;
+    *) INSTALL_LOGIOPS=1 ;;
+esac
+
+echo "Drivers: gfx='"$GFX_DRIVER"', logiops=$INSTALL_LOGIOPS" >&2
+
 # --- generate JSON ---
 cat > "$OUT" <<JSONEOF
 {
@@ -145,9 +170,12 @@ cat > "$OUT" <<JSONEOF
     "color": true,
     "parallel_downloads": 10
   },
+  "custom_commands": [
+    "{ echo GPU_KEY=$GPU_KEY; echo INSTALL_LOGIOPS=$INSTALL_LOGIOPS; } > /etc/arch-setup.env"
+  ],
   "profile_config": {
         "profile": { "details": ["Hyprland"], "main": "Desktop" },
-        "gfx_driver": "Intel (open-source)",
+        "gfx_driver": "$GFX_DRIVER",
         "greeter": "ly"
   },
   "script": "guided",
