@@ -143,3 +143,19 @@ if ! lsblk -ln -o FSTYPE "$INSTALL_DISK" | grep -qx ext4; then
     exit 1
 fi
 echo "OK: система установлена на $INSTALL_DISK"
+
+cat <<'EOF'
+
+============================================================
+Первый этап готов — установлена только базовая система.
+Hyprland/Noctalia, программы, zsh, автологин и т.д. ставит второй этап.
+
+Перезагрузись и выполни (можно из текстового TTY, Hyprland для этого
+не нужен — Ctrl+Alt+F2, логин pc, пароль из archinstall-creds.json):
+
+  curl -fsSL https://raw.githubusercontent.com/VladMallory/for_oneself/main/arch/hyprland/install-quck-post.sh | sudo bash
+
+Если после перезагрузки чёрный экран с курсором — это нормально до
+второго этапа: графический конфиг и автологин ставит именно он.
+============================================================
+EOF

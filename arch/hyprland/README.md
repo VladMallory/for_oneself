@@ -11,7 +11,14 @@ bash <(curl -fsSL https://raw.githubusercontent.com/VladMallory/for_oneself/main
 10 самых быстрых HTTPS-зеркал России, скачает репозиторий архивом и запустит
 `archinstall` с готовым конфигом.
 
+**Важно:** шаг 1 ставит только базовую систему. Hyprland/Noctalia, программы,
+zsh, автологин и остальные настройки ставит шаг 2. До него после перезагрузки
+может быть чёрный экран с курсором — это ожидаемо.
+
 # Шаг 2 — конфиги и всё остальное (в установленной системе)
+Hyprland для этого не нужен: перезагрузись, нажми `Ctrl+Alt+F2`, войди как
+`pc` и выполни:
+
 ## Автоматический вариант
 ```bash
 curl -fsSL https://raw.githubusercontent.com/vladmallory/for_oneself/main/arch/hyprland/install-quck-post.sh | sudo bash
